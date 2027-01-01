@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ariadne's Garden: character facings</title>
+  <style>
+    body { font-family: Georgia, serif; background: #f6eee2; color: #3b3350; margin: 24px; }
+    h2 { font-weight: normal; margin: 18px 0 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    figure { margin: 0; text-align: center; font-size: 12px; }
+    canvas { width: 130px; background: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Character facings</h1>
+  <p>Each figure at angles 22.5&deg; apart (0 = north, clockwise), then each facing's four walking frames.
+     Check that every figure faces the way its label says, and that neighbouring angles turn smoothly.</p>
+  <div id="out"></div>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/logic.js"></script>
+  <script src="../js/render.js"></script>
+  <script>
+  (function () {
+    function load(src) {
+      return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = src; });
+    }
+    var images = { tiles: {}, hedges: {}, sprites: { theseus: {}, minotaur: {} } }, jobs = [];
+    ['plain', 'compass'].forEach(function (n) { jobs.push(load('../assets/tiles/' + n + '.png').then(function (im) { images.tiles[n] = im; })); });
+    ['straight-h', 'straight-v', 'flowers-pink', 'flowers-white', 'knot'].forEach(function (n) {
+      jobs.push(load('../assets/hedges/' + n + '.png').then(function (im) { images.hedges[n] = im; }));
+    });
+    ['theseus', 'minotaur'].forEach(function (who) {
+      var files = window.TMRender.spriteFiles(who, '../');
+      Object.keys(files).forEach(function (key) {
+        jobs.push(load(files[key]).then(function (im) { images.sprites[who][key] = im; }));
+      });
+    });
+    // a 1x1 garden with no inner hedges; the character stands in its only cell
+    var level = { w: 1, h: 1, wallsH: [], wallsV: [], exit: { x: 1, y: 0 }, theseus: { x: 0, y: 0 }, minotaur: { x: 0, y: 0 },
+                  floor: { pattern: 'center', a: 'plain', b: 'plain' } };
+    var NAMES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    function figure(parent, who, angle, walk, label) {
+      var fig = document.createElement('figure'), shown = document.createElement('canvas'), cap = document.createElement('figcaption');
+      cap.textContent = label; fig.appendChild(shown); fig.appendChild(cap); parent.appendChild(fig);
+      var c = document.createElement('canvas');
+      var r = new window.TMRender.Renderer(c, images);
+      r.setLevel(level, 0);
+      var v = { hints: [], hint: null, flash: 0, time: 0, theseus: null, minotaur: null };
+      v[who] = { x: 0, y: 0, angle: angle, walk: walk };
+      r.draw(v);
+      // show only the character's cell (with the hedge edges around it), enlarged
+      var M = window.TMRender.MARGIN, C = window.TMRender.CELL, d = r.dpr, pad = 14;
+      shown.width = shown.height = Math.round((C + 2 * pad) * d);
+      shown.getContext('2d').drawImage(c, (M.left - pad) * d, (M.top - pad) * d, (C + 2 * pad) * d, (C + 2 * pad) * d,
+                                       0, 0, shown.width, shown.height);
+    }
+    Promise.all(jobs).then(function () {
+      var out = document.getElementById('out');
+      ['theseus', 'minotaur'].forEach(function (who) {
+        var h = document.createElement('h2'); h.textContent = who + ': turning'; out.appendChild(h);
+        var row = document.createElement('div'); row.className = 'row'; out.appendChild(row);
+        for (var a = 0; a < 360; a += 22.5) figure(row, who, a, 0, a % 45 === 0 ? NAMES[a / 45] + ' ' + a + '\u00b0' : a + '\u00b0');
+        var h2 = document.createElement('h2'); h2.textContent = who + ': walking'; out.appendChild(h2);
+        NAMES.forEach(function (n, i) {
+          var wr = document.createElement('div'); wr.className = 'row'; out.appendChild(wr);
+          for (var k = 0; k < window.TMRender.WALK_FRAMES; k++) figure(wr, who, i * 45, k, n + ' frame ' + k);
+        });
+      });
+      document.body.classList.add('ready');
+    }, function (e) { document.getElementById('out').textContent = 'Could not load images: ' + e; });
+  })();
+  </script>
+</body>
+</html>

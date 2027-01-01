@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ariadne's Garden: escape the Minotaur</title>
+  <!-- Raise ASSET_VERSION (here and in the links below) on every release, so browsers fetch the new files instead of cached ones. -->
+  <script>window.ASSET_VERSION = "7";</script>
+  <link rel="stylesheet" href="css/style.css?v=7">
+</head>
+<body>
+  <div class="decor decor-tl" aria-hidden="true"><img src="assets/decor/blossom-branch.png" alt=""></div>
+  <div class="decor decor-tr" aria-hidden="true"><img src="assets/decor/olive-branch.png" alt=""></div>
+
+  <div class="lang-switch" role="group" aria-label="Language" data-i18n-label="langLabel">
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="hu" lang="hu">Magyar</button>
+  </div>
+
+  <header class="masthead">
+    <div class="title-row">
+      <img class="laurel" src="assets/decor/laurel-left.png" alt="">
+      <h1 data-i18n="title">Ariadne's Garden</h1>
+      <img class="laurel" src="assets/decor/laurel-right.png" alt="">
+    </div>
+    <p class="tagline" data-i18n="tagline">Find the way out of the hedge labyrinth before the Minotaur finds you</p>
+  </header>
+
+  <main class="layout">
+    <aside class="panel panel-left" aria-label="Characters" data-i18n-label="asideChars">
+      <section class="card character">
+        <img class="portrait" src="assets/decor/portrait-theseus.png" alt="" data-i18n-alt="theseusAlt">
+        <div>
+          <h2 data-i18n="theseusName">Theseus</h2>
+          <p data-i18n="theseusText"></p>
+        </div>
+      </section>
+      <section class="card character">
+        <img class="portrait" src="assets/decor/portrait-minotaur.png" alt="" data-i18n-alt="minoAlt">
+        <div>
+          <h2 data-i18n="minoName">The Minotaur</h2>
+          <p data-i18n="minoText"></p>
+        </div>
+      </section>
+      <img class="key-band" src="assets/decor/key-band.png" alt="">
+    </aside>
+
+    <section class="stage" aria-label="Game" data-i18n-label="asideGame">
+      <div class="level-bar">
+        <div class="level-nav">
+          <button type="button" class="nav-btn" id="prevLevel" data-i18n-label="prevLevel" aria-label="Previous level">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>
+          </button>
+          <div class="level-title">
+            <h2 class="level-name" id="levelName">Loading the garden&hellip;</h2>
+            <span id="levelStars" class="level-stars"></span>
+          </div>
+          <button type="button" class="nav-btn" id="nextLevel" data-i18n-label="nextLevel" aria-label="Next level">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
+          </button>
+        </div>
+        <dl class="stats">
+          <div><dt data-i18n="moves">Moves</dt><dd id="moves">0</dd></div>
+          <div><dt data-i18n="par">Best possible</dt><dd id="par">&ndash;</dd></div>
+          <div><dt data-i18n="best">Your best</dt><dd id="best">&ndash;</dd></div>
+        </dl>
+      </div>
+
+      <div class="board-wrap">
+        <canvas id="canvas" role="img" data-i18n-label="canvasLabel"></canvas>
+        <div id="overlay" class="overlay" hidden></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="pill" id="undo"><span data-i18n="undo">Undo</span> <kbd>Z</kbd></button>
+        <button type="button" class="pill" id="wait"><span data-i18n="wait">Wait</span> <kbd data-i18n="spaceKey">Space</kbd></button>
+        <button type="button" class="pill" id="hintBtn"><span data-i18n="hint">Hint</span> <kbd>H</kbd></button>
+        <button type="button" class="pill" id="restart"><span data-i18n="restart">Restart</span> <kbd>R</kbd></button>
+      </div>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <aside class="panel panel-right" aria-label="Levels and help" data-i18n-label="asideHelp">
+      <section class="card help">
+        <h2 data-i18n="howTo">How to play</h2>
+        <ul>
+          <li data-i18n-html="help1"></li>
+          <li data-i18n="help2"></li>
+          <li data-i18n="help3"></li>
+          <li data-i18n="help4"></li>
+          <li data-i18n="help5"></li>
+        </ul>
+        <img class="laurel-small" src="assets/decor/laurel-small.png" alt="">
+      </section>
+    </aside>
+  </main>
+
+  <footer class="landscape" aria-hidden="true">
+    <img src="assets/decor/landscape.png" alt="">
+  </footer>
+
+  <script src="js/i18n.js?v=7"></script>
+  <script src="js/logic.js?v=7"></script>
+  <script src="js/levels.js?v=7"></script>
+  <script src="js/render.js?v=7"></script>
+  <script src="js/game.js?v=7"></script>
+</body>
+</html>

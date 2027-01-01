@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ariadne's Garden: level overview</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body { padding: 20px; }
+    h1 { font-size: 28px; text-align: center; margin: 0 0 4px; }
+    .note { text-align: center; color: var(--ink-soft); margin: 0 0 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; max-width: 1700px; margin: 0 auto; }
+    figure { margin: 0; background: var(--paper-card); border-radius: 14px; padding: 12px; box-shadow: 0 2px 10px rgba(80, 60, 30, 0.12); }
+    figure canvas { width: 100%; height: auto; display: block; }
+    figcaption { font-family: var(--serif); color: var(--ink); margin-bottom: 6px; }
+    figcaption b { font-size: 17px; }
+    figcaption small { display: block; color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <h1>Level overview</h1>
+  <p class="note">Start positions. Par = fewest moves to escape. Traps = moves along the way that look safe but make escape impossible.</p>
+  <div class="grid" id="grid"></div>
+
+  <script src="../js/i18n.js"></script>
+  <script src="../js/logic.js"></script>
+  <script src="../js/levels.js"></script>
+  <script src="../js/render.js"></script>
+  <script>
+  (function () {
+    var LEVELS = window.TMLevels, t = window.TMI18n.t;
+    function load(src) {
+      return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = src; });
+    }
+    var images = { tiles: {}, hedges: {}, sprites: { theseus: {}, minotaur: {} } }, jobs = [];
+    var tiles = ['plain', 'compass'];
+    LEVELS.forEach(function (lv) { [lv.floor.a, lv.floor.b].forEach(function (n) { if (tiles.indexOf(n) < 0) tiles.push(n); }); });
+    tiles.forEach(function (n) { jobs.push(load('../assets/tiles/' + n + '.png').then(function (im) { images.tiles[n] = im; })); });
+    ['straight-h', 'straight-v', 'flowers-pink', 'flowers-white', 'knot'].forEach(function (n) {
+      jobs.push(load('../assets/hedges/' + n + '.png').then(function (im) { images.hedges[n] = im; }));
+    });
+    ['theseus', 'minotaur'].forEach(function (who) {
+      var files = window.TMRender.spriteFiles(who, '../');
+      Object.keys(files).forEach(function (key) {
+        jobs.push(load(files[key]).then(function (im) { images.sprites[who][key] = im; }));
+      });
+    });
+    Promise.all(jobs).then(function () {
+      var grid = document.getElementById('grid');
+      LEVELS.forEach(function (lv, i) {
+        var fig = document.createElement('figure'), cap = document.createElement('figcaption'), c = document.createElement('canvas');
+        var st = lv.stats || {};
+        cap.innerHTML = '<b>' + t('levelOf', { n: i + 1, total: LEVELS.length }) + '</b><small>' + lv.w + '\u00d7' + lv.h +
+          ' \u00b7 par ' + lv.par + ' \u00b7 traps ' + st.traps + ' \u00b7 detours ' + st.detours +
+          ' \u00b7 floor: ' + lv.floor.pattern + ' (' + lv.floor.a + ', ' + lv.floor.b + ')</small>';
+        fig.appendChild(cap); fig.appendChild(c); grid.appendChild(fig);
+        var r = new window.TMRender.Renderer(c, images);
+        r.setLevel(lv, i);
+        var face = function (a, b) { return b.x > a.x ? 90 : b.x < a.x ? 270 : b.y > a.y ? 180 : 0; };
+        r.draw({
+          theseus: { x: lv.theseus.x, y: lv.theseus.y, angle: face(lv.theseus, lv.exit) },
+          minotaur: { x: lv.minotaur.x, y: lv.minotaur.y, angle: face(lv.minotaur, lv.theseus) },
+          hints: [], hint: null, flash: 0, time: 0
+        });
+      });
+      document.body.classList.add('ready');
+    });
+  })();
+  </script>
+</body>
+</html>
